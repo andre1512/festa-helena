@@ -180,7 +180,7 @@ button:focus-visible{outline:2px solid var(--accent)}
       <div class="pitem"><span class="q">Família</span><span class="a">11 pessoas: Andre e Larissa, Helena, Ester (4 anos), Vovó Vera, Aline, Érika, Flavio, Graça, Dario e Dulce. Ester não conta para o buffet <span class="chip ok">✓✓ DEFINIDO</span></span></div>
       <div class="pitem"><span class="q">DJ</span><span class="a">Contratado <span class="chip ok">✓✓ CONTRATADO</span></span></div>
       <div class="pitem"><span class="q">Pizza</span><span class="a">Buffet contratado, sabores escolhidos, 2 garçons e ajudantes <span class="chip ok">✓✓ CONTRATADO</span></span></div>
-      <div class="pitem"><span class="q">Bolo e docinhos</span><span class="a">Mandier; bolo do que ela tiver disponível. Cheesecake da Aline <span class="chip ok">✓✓ COMBINADO</span></span></div>
+      <div class="pitem"><span class="q">Bolo e docinhos</span><span class="a">Mandier; bolo do que ela tiver disponível. Cheesecake da Aline confirmado <span class="chip ok">✓✓ COMBINADO</span></span></div>
       <div class="pitem"><span class="q">Bebidas</span><span class="a">Incluídas no buffet de pizza (refri, suco e água). Sem álcool. Gelo a confirmar com o buffet <span class="chip ok">✓✓ INCLUÍDAS</span></span></div>
       <div class="pitem"><span class="q">Tema e convite</span><span class="a">Cores do convite; convite feito pela Helena no Canva e enviado <span class="chip ok">✓✓ DEFINIDO</span></span></div>
       <div class="pitem"><span class="q">Número final ao buffet</span><span class="a">33 pessoas. Érika e Vovó Vera, passar já (era 01/12) <span class="chip sup">ATRASADO</span></span></div>
@@ -232,7 +232,7 @@ button:focus-visible{outline:2px solid var(--accent)}
 <section id="convidados">
   <h2>Lista de convidados</h2>
   <p class="lead">23 confirmados em 02/12. Não vão: Camila, Elisa, Mateus e os primos Ale e Leo. Marque quem confirmou e anote o que precisar. Essa mesma lista serve na porta, na entrada e na saída. As anotações ficam salvas só neste navegador.</p>
-  <div class="chk-tools"><div class="progress" aria-hidden="true"><i id="gbar"></i></div><span class="num" id="gprog">0 de 23 confirmados</span></div>
+  <div class="chk-tools"><div class="progress" aria-hidden="true"><i id="gbar"></i></div><span class="num" id="gprog">23 confirmados de 28 na lista</span></div>
   <div class="tbl"><table>
     <thead><tr><th>#</th><th>Convidado</th><th>Confirmou</th><th>Observação</th></tr></thead>
     <tbody id="guest-body"></tbody>
@@ -354,7 +354,7 @@ button:focus-visible{outline:2px solid var(--accent)}
     ['Bebidas incluídas no buffet de pizza (sem álcool)','confirmado 02/12','Érika',1],
     ['Confirmar com o buffet se o gelo vem junto','até 04/12','Érika + Vovó Vera',0],
     ['Montar decoração e parede de fotos','10/12','Helena + quem quiser ajudar',0],
-    ['Fazer o cheesecake de aniversário (presente)','11/12','Aline',0],
+    ['Cheesecake de aniversário confirmado (presente)','confirmado 03/12','Aline',1],
     ['Receber comida e gelo; conferir quantidades','11/12 tarde','Apoio',0],
     ['Pagar saldos (buffet: Pix no dia) e devolver itens','11 e 12/12','Vovó Vera',0]
   ];
@@ -383,18 +383,20 @@ button:focus-visible{outline:2px solid var(--accent)}
 
   // Convidados
   var nomes=['Ana','Bruna','Bia','Camila (não vai)','João','Davi','Elisa (não vai)','Eduardo','Fenana','Giovana','Guilherme','Helenal','Jorge','Luiza A.','Luiza V.','Marilu','Maria A.','Maria C.','Mateus (não vai)','Noguchi','Sofia','Perera','Ruan','Yasmim','Temperani','Julia','Ale (primo, não vai)','Leo (primo, não vai)'];
-  var GKEY='festa-helena-conv', g={};
+  var GKEY='festa-helena-conv-v2', g={};
+  function vai(i){return nomes[i].indexOf('não vai')<0}
+  function conf(i){return ('c'+i in g)?!!g['c'+i]:vai(i)}
   try{g=JSON.parse(localStorage.getItem(GKEY)||'{}')||{}}catch(e){g={}}
   function gsave(){try{localStorage.setItem(GKEY,JSON.stringify(g))}catch(e){}}
-  function gprog(){var n=0;nomes.forEach(function(_,i){if(g['c'+i])n++});
-    document.getElementById('gprog').textContent=n+' de '+nomes.length+' confirmados';
+  function gprog(){var n=0;nomes.forEach(function(_,i){if(conf(i))n++});
+    document.getElementById('gprog').textContent=n+' confirmados de '+nomes.length+' na lista';
     document.getElementById('gbar').style.width=(100*n/nomes.length)+'%'}
   var gb=document.getElementById('guest-body');
   nomes.forEach(function(nm,i){
     var tr=document.createElement('tr');
     tr.innerHTML='<td class="num">'+(i+1)+'</td><td><b>'+nm+'</b></td><td><input type="checkbox" id="gc-'+i+'" aria-label="'+nm+' confirmou" style="width:18px;height:18px;accent-color:var(--ok)"></td><td><input type="text" class="who" id="gr-'+i+'" aria-label="Responsável de '+nm+'" placeholder="Observação" style="width:100%;max-width:none"></td>';
     var c=tr.querySelector('input[type=checkbox]'), r=tr.querySelector('input[type=text]');
-    c.checked=!!g['c'+i]; r.value=g['r'+i]||'';
+    c.checked=conf(i); r.value=g['r'+i]||'';
     c.addEventListener('change',function(){g['c'+i]=c.checked;gsave();gprog()});
     r.addEventListener('input',function(){g['r'+i]=r.value;gsave()});
     gb.appendChild(tr);
@@ -414,7 +416,7 @@ button:focus-visible{outline:2px solid var(--accent)}
       ['Refrigerante, suco e água','à vontade',p+' pessoas','Incluídos no buffet; sem álcool'],
       ['Docinhos','4 un.',doce+' un.','Mandier'],
       ['Bolo','100 g',bolo.toLocaleString('pt-BR')+' kg','Mandier, o que tiver disponível'],
-      ['Cheesecake (presente da Aline)','—','1 un.','Servir junto com o bolo no parabéns'],
+      ['Cheesecake (presente da Aline)','—','1 un.','✓✓ Confirmado; servir junto com o bolo no parabéns'],
       ['Gelo','0,5 kg',gelo+' kg','A confirmar com o buffet'],
       ['Taças','—','inclusas','Fornecidas pelo buffet'],
       ['Pratos, talheres e guardanapos','—','inclusos','Fornecidos pelo buffet']
